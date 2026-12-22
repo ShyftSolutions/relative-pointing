@@ -1,5 +1,40 @@
 # Relative Pointing App
 
+> [!WARNING]
+> **On hold (sunset 2026-12-22).** Relative Pointing is being rolled into a newer Shyft app. It is
+> no longer part of the internal apps stack: no dependency updates are tracked (Dependabot
+> security-fix PRs are switched off and its open Dependabot PRs were closed), and it is not in the
+> fleet sweep (`shyft-internal-infra/scripts/dependabot/fleet.sh`). Don't build on it without
+> reading "Bringing it back" below.
+
+## Bringing it back
+
+If this app is revived, this is what it needs to get back in line with the rest of the fleet
+(state as of 2026-12-22):
+
+1. **Dependencies.** 30 Dependabot alerts were open (vite, uuid, tar via sqlite3, and others).
+   Branch `deps-2026-12-22` (closed PR #10) already fixes all of them and was tested: vite 6,
+   uuid 11, sqlite3 6, `tar` forced to 8.x through `overrides` (sqlite3 6 still asks for 7.x,
+   which has no fix), `npm audit` at 0. Lint, build and the image smoke test pass. Rebase it on
+   `main`, re-run `npm audit` and merge it.
+2. **Base image.** Move the Dockerfile from `node:20-bookworm-slim` (Node 20 is end of life; 8
+   critical CVEs) to `node:24-trixie-slim` (0 critical). That branch does this too, and sets
+   `.nvmrc` to 24.
+3. **CI.** `.github/workflows/ci.yml` has never run on GitHub. Make it run on pull requests, and
+   move it to Node 24.
+4. **Tests.** Three `e2e/tag-management.spec.js` tests fail on `main` too: they expect tasks to
+   start with the "Ready for Dev" tag. Fix the tests or the app.
+5. **Dependency tracking.** Re-enable Dependabot security updates (repo Settings → Code
+   security), add `.github/dependabot.yml` (the branch has one, using the fleet's security-first
+   policy), and add `relative-pointing:relative-pointing.yaml` back to `FLEET` in `fleet.sh`.
+6. **Deploying again.** In `shyft-internal-approot/clusters/prod/relative-pointing.yaml`, set
+   `podSecurityContext.fsGroup: 1000`. Without it the app, which runs as `node`, can't write
+   its root-owned volume: from the k3s move (2026-10-14) every start logged `SQLITE_CANTOPEN`
+   and creating a session hung, while `/api/health` still answered 200. Approot branch
+   `relative-pointing-1.3.0` has the change. Then build and push the image, pin its tag and
+   digest, and check that a session saves and survives a pod restart. Also give the app a
+   health check that touches the database, so this kind of failure shows up.
+
 A collaborative web application for Scrum teams to perform relative story pointing using a drag-and-drop interface with turn-based facilitation.
 
 ## Features
