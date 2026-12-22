@@ -1,7 +1,8 @@
 # syntax=docker/dockerfile:1.7
 
 # ---- Stage 1: build client + compile native deps ----
-FROM node:20-bookworm-slim AS builder
+# Node 24 LTS on Debian 13: node:20-bookworm-slim (Node 20 EOL) scanned 8 critical, this 0 (2026-12-22).
+FROM node:24-trixie-slim AS builder
 WORKDIR /app
 
 # Build tooling for sqlite3 native module
@@ -29,7 +30,7 @@ RUN npm run build -w client
 RUN npm prune --omit=dev --workspaces --include-workspace-root
 
 # ---- Stage 2: runtime ----
-FROM node:20-bookworm-slim AS runtime
+FROM node:24-trixie-slim AS runtime
 WORKDIR /app
 
 ENV NODE_ENV=production \

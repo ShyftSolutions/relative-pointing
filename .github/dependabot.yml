@@ -1,0 +1,26 @@
+# Dependabot version updates for the npm workspaces (client/ + server/ share the root lockfile).
+# Policy (2026-12-10, same as the other internal apps): security first, routine bumps weekly after
+# a cooldown.
+# - Security updates (Dependabot alerts) ignore the schedule and the cooldown: they open as soon as
+#   a fix exists. Handle those first.
+# - Version updates come weekly, grouped minor+patch, and only for releases old enough:
+#   patch 3 days, minor 7, major 30, so broken releases get yanked or fixed before we see them.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule: { interval: "weekly" }
+    cooldown: { default-days: 7, semver-major-days: 30, semver-minor-days: 7, semver-patch-days: 3 }
+    groups:
+      npm-minor-patch: { patterns: ["*"], update-types: ["minor", "patch"] }
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule: { interval: "weekly" }
+    cooldown: { default-days: 7, semver-major-days: 30, semver-minor-days: 7, semver-patch-days: 3 }
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule: { interval: "weekly" }
+    # github-actions only supports default-days.
+    cooldown: { default-days: 7 }
+    groups:
+      actions: { patterns: ["*"] }
