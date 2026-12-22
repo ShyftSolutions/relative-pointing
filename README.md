@@ -2,9 +2,9 @@
 
 > [!WARNING]
 > **On hold (sunset 2026-12-22).** Relative Pointing is being rolled into a newer Shyft app. It is
-> no longer part of the internal apps stack: no dependency updates are tracked (Dependabot
-> security-fix PRs are switched off and its open Dependabot PRs were closed), and it is not in the
-> fleet sweep (`shyft-internal-infra/scripts/dependabot/fleet.sh`). Don't build on it without
+> no longer part of the internal apps stack: no dependency updates are tracked (its open Dependabot PRs were closed;
+> Dependabot may still open security-fix PRs, because the org's security configuration enforces
+> them, and those can be closed), and it is not in the fleet sweep (`shyft-internal-infra/scripts/dependabot/fleet.sh`). Don't build on it without
 > reading "Bringing it back" below.
 
 ## Bringing it back
@@ -24,8 +24,7 @@ If this app is revived, this is what it needs to get back in line with the rest 
    move it to Node 24.
 4. **Tests.** Three `e2e/tag-management.spec.js` tests fail on `main` too: they expect tasks to
    start with the "Ready for Dev" tag. Fix the tests or the app.
-5. **Dependency tracking.** Re-enable Dependabot security updates (repo Settings → Code
-   security), add `.github/dependabot.yml` (the branch has one, using the fleet's security-first
+5. **Dependency tracking.** Add `.github/dependabot.yml` (the branch has one, using the fleet's security-first
    policy), and add `relative-pointing:relative-pointing.yaml` back to `FLEET` in `fleet.sh`.
 6. **Deploying again.** In `shyft-internal-approot/clusters/prod/relative-pointing.yaml`, set
    `podSecurityContext.fsGroup: 1000`. Without it the app, which runs as `node`, can't write
